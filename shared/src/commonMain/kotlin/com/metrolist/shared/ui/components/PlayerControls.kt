@@ -165,6 +165,7 @@ fun PlayerPrimaryControls(
     val isNextPressed by nextInteractionSource.collectIsPressedAsState()
     val isPlayPausePressed by playPauseInteractionSource.collectIsPressedAsState()
 
+    val displayLabels = showLabels && !appleMusicStyle
     val compactFactor = if (buttonHeight < 48.dp) 0.55f else 1f
     val playPauseWeight by animateFloatAsState(
         targetValue =
@@ -212,7 +213,9 @@ fun PlayerPrimaryControls(
     val effectiveSideButtonHeight = sideButtonHeight ?: if (appleMusicStyle) buttonHeight * 0.72f else buttonHeight
     val isCompact = buttonHeight < 52.dp
     val minPlayWidth =
-        if (buttonHeight < 40.dp) {
+        if (appleMusicStyle) {
+            buttonHeight
+        } else if (buttonHeight < 40.dp) {
             44.dp
         } else if (buttonHeight < 48.dp) {
             80.dp
@@ -253,9 +256,14 @@ fun PlayerPrimaryControls(
             contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
             modifier =
                 Modifier
-                    .height(effectiveSideButtonHeight)
+                    .then(
+                        if (appleMusicStyle) {
+                            Modifier.size(effectiveSideButtonHeight)
+                        } else {
+                            Modifier.height(effectiveSideButtonHeight).weight(backButtonWeight)
+                        },
+                    )
                     .pointerHoverIcon(PointerIcon.Hand)
-                    .weight(backButtonWeight)
                     .tvFocusHighlight(sideShape, scale = 1f)
                     .playerControlBlend(),
         ) {
@@ -279,10 +287,14 @@ fun PlayerPrimaryControls(
             contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
             modifier =
                 Modifier
-                    .height(buttonHeight)
+                    .then(
+                        if (appleMusicStyle) {
+                            Modifier.size(buttonHeight)
+                        } else {
+                            Modifier.height(buttonHeight).widthIn(min = minPlayWidth).weight(playPauseWeight)
+                        },
+                    )
                     .pointerHoverIcon(PointerIcon.Hand)
-                    .widthIn(min = minPlayWidth)
-                    .weight(playPauseWeight)
                     .tvFocusHighlight(playShape, scale = 1f, color = centerButtonContentColor)
                     .then(
                         if (playPauseFocusRequester != null) {
@@ -308,7 +320,7 @@ fun PlayerPrimaryControls(
                 ) {
                     Icon(
                         if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
-                        if (showLabels) {
+                        if (displayLabels) {
                             null
                         } else if (isPlaying) {
                             pauseText
@@ -319,14 +331,14 @@ fun PlayerPrimaryControls(
                             Modifier.size(
                                 if (isCompact) {
                                     20.dp
-                                } else if (showLabels) {
+                                } else if (displayLabels) {
                                     28.dp
                                 } else {
                                     IconButtonDefaults.largeIconSize
                                 },
                             ),
                     )
-                    if (showLabels) {
+                    if (displayLabels) {
                         val playPauseText = if (isPlaying) pauseText else playText
                         val labelEffectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
                         val labelSpatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<IntSize>()
