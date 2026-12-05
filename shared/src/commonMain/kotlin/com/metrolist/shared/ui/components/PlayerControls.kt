@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ButtonDefaults
@@ -153,6 +154,7 @@ fun PlayerPrimaryControls(
     previousText: String = stringResource(Res.string.previous),
     nextText: String = stringResource(Res.string.next),
     showLoadingIndicator: Boolean = true,
+    appleMusicStyle: Boolean = false,
 ) {
     val haptics = rememberMetrolistHaptics()
     val prevInteractionSource = remember { MutableInteractionSource() }
@@ -163,6 +165,7 @@ fun PlayerPrimaryControls(
     val isNextPressed by nextInteractionSource.collectIsPressedAsState()
     val isPlayPausePressed by playPauseInteractionSource.collectIsPressedAsState()
 
+    val displayLabels = showLabels && !appleMusicStyle
     val compactFactor = if (buttonHeight < 48.dp) 0.55f else 1f
     val playPauseWeight by animateFloatAsState(
         targetValue =
@@ -207,10 +210,12 @@ fun PlayerPrimaryControls(
         label = "nextButtonWeight",
     )
 
-    val effectiveSideButtonHeight = sideButtonHeight ?: buttonHeight
+    val effectiveSideButtonHeight = sideButtonHeight ?: if (appleMusicStyle) buttonHeight * 0.72f else buttonHeight
     val isCompact = buttonHeight < 52.dp
     val minPlayWidth =
-        if (buttonHeight < 40.dp) {
+        if (appleMusicStyle) {
+            buttonHeight
+        } else if (buttonHeight < 40.dp) {
             44.dp
         } else if (buttonHeight < 48.dp) {
             80.dp
@@ -219,9 +224,11 @@ fun PlayerPrimaryControls(
         } else {
             160.dp
         }
-    val sideShape = RoundedCornerShape(effectiveSideButtonHeight / 2)
+    val sideShape = if (appleMusicStyle) CircleShape else RoundedCornerShape(effectiveSideButtonHeight / 2)
     val playShape =
-        if (useRoundedRect) {
+        if (appleMusicStyle) {
+            CircleShape
+        } else if (useRoundedRect) {
             RoundedCornerShape(16.dp)
         } else if (isCompact) {
             if (isPlaying) RoundedCornerShape(14.dp) else RoundedCornerShape(28.dp)
@@ -243,22 +250,27 @@ fun PlayerPrimaryControls(
             interactionSource = prevInteractionSource,
             colors =
                 ButtonDefaults.filledTonalButtonColors(
-                    containerColor = sideButtonContainerColor.copy(alpha = 0.8f),
+                    containerColor = sideButtonContainerColor.copy(alpha = if (appleMusicStyle) 0.12f else 0.8f),
                     contentColor = sideButtonContentColor,
                 ),
             contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
             modifier =
                 Modifier
-                    .height(effectiveSideButtonHeight)
+                    .then(
+                        if (appleMusicStyle) {
+                            Modifier.size(effectiveSideButtonHeight)
+                        } else {
+                            Modifier.height(effectiveSideButtonHeight).weight(backButtonWeight)
+                        },
+                    )
                     .pointerHoverIcon(PointerIcon.Hand)
-                    .weight(backButtonWeight)
                     .tvFocusHighlight(sideShape, scale = 1f)
                     .playerControlBlend(),
         ) {
             Icon(MetrolistIcons.Rounded.SkipPrevious, previousText, modifier = Modifier.size(iconSize))
         }
 
-        Spacer(Modifier.width(if (isCompact) 6.dp else 8.dp))
+        Spacer(Modifier.width(if (appleMusicStyle) 18.dp else if (isCompact) 6.dp else 8.dp))
 
         FilledTonalButton(
             onClick = {
@@ -275,10 +287,14 @@ fun PlayerPrimaryControls(
             contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
             modifier =
                 Modifier
-                    .height(buttonHeight)
+                    .then(
+                        if (appleMusicStyle) {
+                            Modifier.size(buttonHeight)
+                        } else {
+                            Modifier.height(buttonHeight).widthIn(min = minPlayWidth).weight(playPauseWeight)
+                        },
+                    )
                     .pointerHoverIcon(PointerIcon.Hand)
-                    .widthIn(min = minPlayWidth)
-                    .weight(playPauseWeight)
                     .tvFocusHighlight(playShape, scale = 1f, color = centerButtonContentColor)
                     .then(
                         if (playPauseFocusRequester != null) {
@@ -304,7 +320,7 @@ fun PlayerPrimaryControls(
                 ) {
                     Icon(
                         if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
-                        if (showLabels) {
+                        if (displayLabels) {
                             null
                         } else if (isPlaying) {
                             pauseText
@@ -315,14 +331,14 @@ fun PlayerPrimaryControls(
                             Modifier.size(
                                 if (isCompact) {
                                     20.dp
-                                } else if (showLabels) {
+                                } else if (displayLabels) {
                                     28.dp
                                 } else {
                                     IconButtonDefaults.largeIconSize
                                 },
                             ),
                     )
-                    if (showLabels) {
+                    if (displayLabels) {
                         val playPauseText = if (isPlaying) pauseText else playText
                         val labelEffectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
                         val labelSpatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<IntSize>()
@@ -365,7 +381,7 @@ fun PlayerPrimaryControls(
             }
         }
 
-        Spacer(Modifier.width(if (isCompact) 6.dp else 8.dp))
+        Spacer(Modifier.width(if (appleMusicStyle) 18.dp else if (isCompact) 6.dp else 8.dp))
 
         FilledTonalButton(
             onClick = { onSkipNext?.invoke() },
@@ -374,15 +390,20 @@ fun PlayerPrimaryControls(
             interactionSource = nextInteractionSource,
             colors =
                 ButtonDefaults.filledTonalButtonColors(
-                    containerColor = sideButtonContainerColor.copy(alpha = 0.85f),
+                    containerColor = sideButtonContainerColor.copy(alpha = if (appleMusicStyle) 0.12f else 0.85f),
                     contentColor = sideButtonContentColor,
                 ),
             contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
             modifier =
                 Modifier
-                    .height(effectiveSideButtonHeight)
+                    .then(
+                        if (appleMusicStyle) {
+                            Modifier.size(effectiveSideButtonHeight)
+                        } else {
+                            Modifier.height(effectiveSideButtonHeight).weight(nextButtonWeight)
+                        },
+                    )
                     .pointerHoverIcon(PointerIcon.Hand)
-                    .weight(nextButtonWeight)
                     .tvFocusHighlight(sideShape, scale = 1f)
                     .playerControlBlend(),
         ) {
@@ -403,6 +424,7 @@ fun PlayerLikeShareButtons(
     onMoreClick: (() -> Unit)? = null,
     isMoreActive: Boolean = false,
     onAltShareClick: ((onCopied: () -> Unit) -> Unit)? = null,
+    appleMusicStyle: Boolean = false,
 ) {
     val isTv = LocalIsTv.current
     val darkTheme = Settings.shared.getCurrentThemeIsDark()
@@ -457,18 +479,19 @@ fun PlayerLikeShareButtons(
 
     val buttonColors =
         ToggleButtonDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (darkTheme) 0.5f else 1f),
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-            checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            containerColor = if (appleMusicStyle) Color.Transparent else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (darkTheme) 0.5f else 1f),
+            contentColor = if (appleMusicStyle) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSecondaryContainer,
+            checkedContainerColor = if (appleMusicStyle) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else MaterialTheme.colorScheme.secondaryContainer,
+            checkedContentColor = if (appleMusicStyle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSecondaryContainer,
         )
     val likeButtonColors =
         ToggleButtonDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            containerColor = if (appleMusicStyle) Color.Transparent else MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = if (appleMusicStyle) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSecondaryContainer,
             checkedContainerColor = MaterialTheme.colorScheme.primary,
             checkedContentColor = MaterialTheme.colorScheme.onPrimary,
         )
+    val actionButtonWidth = if (appleMusicStyle) groupHeight else buttonWidth
 
     Row(
         modifier = modifier.height(groupHeight),
@@ -477,7 +500,7 @@ fun PlayerLikeShareButtons(
         ButtonGroup(
             overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
             expandedRatio = 1f,
-            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            horizontalArrangement = if (appleMusicStyle) Arrangement.spacedBy(10.dp) else Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
             verticalAlignment = Alignment.CenterVertically,
             modifier =
                 Modifier
@@ -487,11 +510,11 @@ fun PlayerLikeShareButtons(
             if (!isTv) {
                 customItem(
                     buttonGroupContent = {
-                        val shareShape = ButtonGroupDefaults.connectedLeadingButtonShape
+                        val shareShape = if (appleMusicStyle) CircleShape else ButtonGroupDefaults.connectedLeadingButtonShape
                         Surface(
                             shape = shareShape,
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            color = if (appleMusicStyle) Color.Transparent else MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = if (appleMusicStyle) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier =
                                 Modifier
                                     .size(width = buttonWidth, height = groupHeight)
@@ -561,7 +584,7 @@ fun PlayerLikeShareButtons(
                         checked = isLiked,
                         onCheckedChange = { onLikeClick() },
                         shapes =
-                            if (isTv) {
+                            if (isTv || appleMusicStyle) {
                                 ToggleButtonDefaults.shapesFor(groupHeight)
                             } else {
                                 ButtonGroupDefaults.connectedTrailingButtonShapes(
@@ -576,7 +599,7 @@ fun PlayerLikeShareButtons(
                                 .size(width = buttonWidth, height = groupHeight)
                                 .animateWidth(likeInteractionSource, 12.dp)
                                 .tvFocusHighlight(
-                                    if (isTv) RoundedCornerShape(50) else ButtonGroupDefaults.connectedTrailingButtonShape,
+                                    if (isTv || appleMusicStyle) CircleShape else ButtonGroupDefaults.connectedTrailingButtonShape,
                                     scale = 1f,
                                     color = if (isLiked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
                                 ).semantics { contentDescription = likeDesc },

@@ -906,9 +906,9 @@ internal fun InlineLyricsLine(
         remember(lyricsTextSize, lyricsLineSpacing, hasJoiningScript, visualAlignment, isRtlContent, bodyStyle) {
             TextStyle(
                 fontSize = lyricsTextSize.sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 lineHeight = (lyricsTextSize * lyricsLineSpacing).sp,
-                letterSpacing = if (hasJoiningScript) 0.sp else (-0.5).sp,
+                letterSpacing = if (hasJoiningScript) 0.sp else (-0.25).sp,
                 textAlign = visualAlignment,
                 textDirection = if (isRtlContent) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr,
                 fontFamily = bodyStyle.fontFamily,

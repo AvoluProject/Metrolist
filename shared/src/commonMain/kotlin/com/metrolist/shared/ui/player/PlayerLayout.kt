@@ -1748,11 +1748,19 @@ internal fun PlayerActionRow(
     onShareClick: () -> Unit,
     modifier: Modifier = Modifier,
     onAltShareClick: ((onCopied: () -> Unit) -> Unit)? = null,
+    appleMusicStyle: Boolean = false,
 ) {
     if (isLyricsVisible) {
         val colors =
             if (LocalIsTv.current) {
                 FilledTonalToggleButtonDefaults.colors()
+            } else if (appleMusicStyle) {
+                FilledTonalToggleButtonDefaults.colors(
+                    containerColor = Color.Transparent,
+                    checkedContainerColor = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    checkedContentColor = MaterialTheme.colorScheme.primary,
+                )
             } else {
                 // Match the share button these replace while lyrics are visible.
                 FilledTonalToggleButtonDefaults.colors(
@@ -1771,7 +1779,7 @@ internal fun PlayerActionRow(
         ButtonGroup(
             overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
             expandedRatio = 1f,
-            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            horizontalArrangement = if (appleMusicStyle) Arrangement.spacedBy(10.dp) else Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
             verticalAlignment = Alignment.CenterVertically,
             modifier = modifier.height(40.dp).playerControlBlend(),
         ) {
@@ -1780,14 +1788,14 @@ internal fun PlayerActionRow(
                     ToggleButton(
                         checked = isLyricsExpanded,
                         onCheckedChange = { onToggleLyricsExpanded() },
-                        shapes = staticConnectedLeadingButtonShapes(),
+                        shapes = if (appleMusicStyle) ToggleButtonDefaults.shapesFor(40.dp) else staticConnectedLeadingButtonShapes(),
                         contentPadding = PaddingValues(0.dp),
                         colors = colors,
                         interactionSource = expandInteractionSource,
                         modifier =
                             Modifier
                                 .animateWidth(expandInteractionSource, 12.dp)
-                                .size(width = 48.dp, height = 40.dp)
+                                .size(width = if (appleMusicStyle) 40.dp else 48.dp, height = 40.dp)
                                 .semantics {
                                     contentDescription = if (isLyricsExpanded) collapseDescription else expandDescription
                                 },
@@ -1820,14 +1828,14 @@ internal fun PlayerActionRow(
                     ToggleButton(
                         checked = false,
                         onCheckedChange = { onShowLyricsMenu() },
-                        shapes = staticConnectedTrailingButtonShapes(),
+                        shapes = if (appleMusicStyle) ToggleButtonDefaults.shapesFor(40.dp) else staticConnectedTrailingButtonShapes(),
                         contentPadding = PaddingValues(0.dp),
                         colors = colors,
                         interactionSource = menuInteractionSource,
                         modifier =
                             Modifier
                                 .animateWidth(menuInteractionSource, 12.dp)
-                                .size(width = 48.dp, height = 40.dp)
+                                .size(width = if (appleMusicStyle) 40.dp else 48.dp, height = 40.dp)
                                 .semantics { contentDescription = moreLyricsOptionsDescription }
                                 .navigationPopupSource(),
                     ) {
@@ -1861,6 +1869,7 @@ internal fun PlayerActionRow(
             buttonWidth = 48.dp,
             iconSize = 20.dp,
             modifier = modifier,
+            appleMusicStyle = appleMusicStyle,
         )
     }
 }

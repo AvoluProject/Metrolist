@@ -1200,7 +1200,7 @@ fun PlayerScreen(
             }
         }
 
-    val albumArtShape = RoundedCornerShape(PlayerArtworkCornerRadius)
+    val albumArtShape = RoundedCornerShape(if (isTv || playerType != PlayerType.MODERN) PlayerArtworkCornerRadius else 8.dp)
     val smallAlbumArtShape = if (isTv) albumArtShape else ComponentShapes.SmallThumbnailShape
     val albumArtBoundsTransform =
         remember(allowArtworkExpansion) {
@@ -2629,6 +2629,7 @@ fun PlayerScreen(
                                                     hapticManager.perform(HapticEvent.PRESS)
                                                     copyDisplayedSongLink(onCopied)
                                                 },
+                                                 appleMusicStyle = playerType == PlayerType.MODERN,
                                             )
                                         }
                                     }
@@ -2651,6 +2652,7 @@ fun PlayerScreen(
                                             songId = currentSong?.id,
                                             progressColor = textBackgroundColor.takeIf { playerType == PlayerType.CLASSIC },
                                             isLive = uiState.isLive || playbackResource?.isLive == true,
+                                             appleMusicStyle = playerType == PlayerType.MODERN,
                                         )
                                     }
                                 }
@@ -2801,6 +2803,7 @@ fun PlayerScreen(
                                                         modifier = Modifier.fillMaxWidth(),
                                                         buttonHeight = primaryControlSize,
                                                         playPauseFocusRequester = playPauseFocusRequester,
+                                                        appleMusicStyle = true,
                                                     )
                                                 }
                                             }
