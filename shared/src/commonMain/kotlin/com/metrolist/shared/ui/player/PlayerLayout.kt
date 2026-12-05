@@ -732,14 +732,14 @@ private fun LandscapePlayerModeSwitcher(
 
     Row(
         modifier = modifier.height(buttonHeight),
-        horizontalArrangement = if (appleMusicStyle) Arrangement.spacedBy(10.dp) else Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
         val songSelected = !isVideoActive
         ToggleButton(
             checked = songSelected,
             enabled = !isResolving,
             onCheckedChange = { onSongClick() },
-            shapes = if (appleMusicStyle) ToggleButtonDefaults.shapesFor(40.dp) else staticConnectedLeadingButtonShapes(),
+            shapes = staticConnectedLeadingButtonShapes(),
             contentPadding = PaddingValues(0.dp),
             colors = colors,
             modifier =
@@ -765,7 +765,7 @@ private fun LandscapePlayerModeSwitcher(
             checked = isVideoActive,
             enabled = !isResolving,
             onCheckedChange = { onVideoClick() },
-            shapes = if (appleMusicStyle) ToggleButtonDefaults.shapesFor(40.dp) else staticConnectedTrailingButtonShapes(),
+            shapes = staticConnectedTrailingButtonShapes(),
             contentPadding = PaddingValues(0.dp),
             colors = colors,
             modifier =
@@ -1835,7 +1835,7 @@ internal fun PlayerActionRow(
                         modifier =
                             Modifier
                                 .animateWidth(menuInteractionSource, 12.dp)
-                                .size(width = 48.dp, height = 40.dp)
+                                .size(width = if (appleMusicStyle) 40.dp else 48.dp, height = 40.dp)
                                 .semantics { contentDescription = moreLyricsOptionsDescription }
                                 .navigationPopupSource(),
                     ) {
