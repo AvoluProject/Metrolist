@@ -21,7 +21,8 @@ Musik Apel is an independent UI redesign of the open-source Metrolist project. T
 |---|---:|
 | Application source files changed | 10 |
 | Build / CI configuration files changed | 2 |
-| **Total files changed vs. `main`** | **12** |
+| README documentation updated | 1 |
+| **Total files changed vs. `main`** | **13** |
 | **UI / UX tweak groups** | **10** |
 
 ### Changes from the original
