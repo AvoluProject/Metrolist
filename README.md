@@ -1,8 +1,8 @@
 <div style="display: flex; gap: 1rem;">
   <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Metrolist app icon" width="200" height="200" />
   <div>
-      <h1>Metrolist</h1>
-      <h3>A Material Design YouTube Music client for Android, iOS and desktop</h3>
+      <h1>Musik Apel</h1>
+      <h3>An Apple Music iOS 18-inspired redesign built on the Metrolist foundation</h3>
       <div style="display: flex; gap: 1rem;">
         <a href="https://github.com/MetrolistGroup/Metrolist/releases"><img src="https://img.shields.io/github/v/release/MetrolistGroup/Metrolist?style=for-the-badge&labelColor=0d1117" alt="Latest release" /></a>
         <a href="https://github.com/MetrolistGroup/Metrolist/blob/main/LICENSE"><img src="https://img.shields.io/github/license/MetrolistGroup/metrolist?style=for-the-badge&labelColor=0d1117" alt="License" /></a>
@@ -10,6 +10,45 @@
       </div>
   </div>
 </div>
+
+## Musik Apel iOS 18 Edition
+
+Musik Apel is an independent UI redesign of the open-source Metrolist project. The goal is to bring the visual language of Apple Music on iOS 18 to Android while retaining the existing music service, playback architecture, and core features. This is an unofficial project and is not affiliated with Apple.
+
+### Tweak summary
+
+| Area | Count |
+|---|---:|
+| Application source files changed | 10 |
+| Build / CI configuration files changed | 2 |
+| **Total files changed vs. `main`** | **12** |
+| **UI / UX tweak groups** | **10** |
+
+### Changes from the original
+
+1. **Bottom navigation**: redesigned as a unified, full-width floating tab bar with clearer active-state styling.
+2. **Mini player**: cleaner surface, compact rounded shape, and a slim progress indicator.
+3. **Main playback controls**: refined circular primary controls and quieter secondary actions.
+4. **Player artwork**: subtle corner treatment for the Modern Player on mobile; Classic and TV layouts remain unchanged.
+5. **Progress slider**: slim 2.5 dp progress track for the Modern Player.
+6. **Player action row**: more consistent spacing, circular touch targets, and neutral icon styling.
+7. **Lyrics typography**: refined weight and letter spacing. Lyric timing and synchronization logic are intentionally unchanged.
+8. **Accent color**: Apple Music-inspired red default, while preserving dynamic album colors, Android Monet, and user palettes.
+9. **Shape system**: tuned corner radii for a more consistent visual language.
+10. **Motion**: switched the relevant theme motion scheme to standard motion for smoother, less exaggerated transitions.
+
+### App identity and build
+
+- Android app label changed to **Musik Apel**.
+- GitHub Actions is configured to run verification, assemble a debug APK, and upload it as a workflow artifact on the iOS 18 branch.
+- Debug builds do not require release signing keys or release-only service secrets.
+- The existing playback service, queue, caching, retry, and lyric synchronization engines have not been rewritten in this UI pass. They remain based on the upstream implementation and need separate device-level validation before being described as perfected.
+
+> **Build status:** an APK is not considered built until a GitHub Actions run completes successfully and its artifact is available. Check the [Actions tab](https://github.com/AvoluProject/Metrolist/actions) for the latest result.
+
+### Credits and license
+
+Musik Apel is based on [Metrolist](https://github.com/MetrolistGroup/Metrolist). Upstream attribution and the original GPL-3.0 license are retained. Apple Music and iOS are trademarks of Apple Inc.; this project is an independent visual homage, not an official Apple product.
 
 <br>
 
