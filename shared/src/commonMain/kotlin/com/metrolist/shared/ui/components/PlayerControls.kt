@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ButtonDefaults
@@ -153,6 +154,7 @@ fun PlayerPrimaryControls(
     previousText: String = stringResource(Res.string.previous),
     nextText: String = stringResource(Res.string.next),
     showLoadingIndicator: Boolean = true,
+    appleMusicStyle: Boolean = false,
 ) {
     val haptics = rememberMetrolistHaptics()
     val prevInteractionSource = remember { MutableInteractionSource() }
@@ -207,7 +209,7 @@ fun PlayerPrimaryControls(
         label = "nextButtonWeight",
     )
 
-    val effectiveSideButtonHeight = sideButtonHeight ?: buttonHeight
+    val effectiveSideButtonHeight = sideButtonHeight ?: if (appleMusicStyle) buttonHeight * 0.72f else buttonHeight
     val isCompact = buttonHeight < 52.dp
     val minPlayWidth =
         if (buttonHeight < 40.dp) {
@@ -219,9 +221,11 @@ fun PlayerPrimaryControls(
         } else {
             160.dp
         }
-    val sideShape = RoundedCornerShape(effectiveSideButtonHeight / 2)
+    val sideShape = if (appleMusicStyle) CircleShape else RoundedCornerShape(effectiveSideButtonHeight / 2)
     val playShape =
-        if (useRoundedRect) {
+        if (appleMusicStyle) {
+            CircleShape
+        } else if (useRoundedRect) {
             RoundedCornerShape(16.dp)
         } else if (isCompact) {
             if (isPlaying) RoundedCornerShape(14.dp) else RoundedCornerShape(28.dp)
@@ -243,7 +247,7 @@ fun PlayerPrimaryControls(
             interactionSource = prevInteractionSource,
             colors =
                 ButtonDefaults.filledTonalButtonColors(
-                    containerColor = sideButtonContainerColor.copy(alpha = 0.8f),
+                    containerColor = sideButtonContainerColor.copy(alpha = if (appleMusicStyle) 0.12f else 0.8f),
                     contentColor = sideButtonContentColor,
                 ),
             contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
@@ -258,7 +262,7 @@ fun PlayerPrimaryControls(
             Icon(MetrolistIcons.Rounded.SkipPrevious, previousText, modifier = Modifier.size(iconSize))
         }
 
-        Spacer(Modifier.width(if (isCompact) 6.dp else 8.dp))
+        Spacer(Modifier.width(if (appleMusicStyle) 18.dp else if (isCompact) 6.dp else 8.dp))
 
         FilledTonalButton(
             onClick = {
