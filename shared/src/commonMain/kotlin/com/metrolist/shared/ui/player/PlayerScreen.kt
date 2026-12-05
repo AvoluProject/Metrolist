@@ -1200,7 +1200,7 @@ fun PlayerScreen(
             }
         }
 
-    val albumArtShape = RoundedCornerShape(if (isTv) PlayerArtworkCornerRadius else 8.dp)
+    val albumArtShape = RoundedCornerShape(if (isTv || playerType != PlayerType.MODERN) PlayerArtworkCornerRadius else 8.dp)
     val smallAlbumArtShape = if (isTv) albumArtShape else ComponentShapes.SmallThumbnailShape
     val albumArtBoundsTransform =
         remember(allowArtworkExpansion) {
