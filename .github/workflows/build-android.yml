@@ -1,6 +1,9 @@
 name: Build Android
 
 on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
     inputs:
       variant:
@@ -21,9 +24,12 @@ jobs:
     permissions:
       contents: read
     with:
-      variant: ${{ inputs.variant || 'debug' }}
-      upload-artifact: ${{ github.event_name == 'workflow_dispatch' }}
-      require-signing: ${{ inputs.variant == 'release' }}
+      run-verification: ${{ github.event_name == 'workflow_dispatch' }}
+      variant: ${{ github.event_name == 'pull_request' && 'debug' || inputs.variant || 'debug' }}
+      assemble: true
+      upload-artifact: true
+      artifact-name: musik-apel-${{ github.event_name == 'pull_request' && 'debug' || inputs.variant || 'debug' }}
+      require-signing: ${{ github.event_name == 'workflow_dispatch' && inputs.variant == 'release' }}
       cache-read-only: ${{ github.event_name == 'pull_request' }}
     secrets:
       KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
