@@ -1200,7 +1200,7 @@ fun PlayerScreen(
             }
         }
 
-    val albumArtShape = RoundedCornerShape(PlayerArtworkCornerRadius)
+    val albumArtShape = RoundedCornerShape(if (isTv) PlayerArtworkCornerRadius else 8.dp)
     val smallAlbumArtShape = if (isTv) albumArtShape else ComponentShapes.SmallThumbnailShape
     val albumArtBoundsTransform =
         remember(allowArtworkExpansion) {
@@ -2801,6 +2801,7 @@ fun PlayerScreen(
                                                         modifier = Modifier.fillMaxWidth(),
                                                         buttonHeight = primaryControlSize,
                                                         playPauseFocusRequester = playPauseFocusRequester,
+                                                        appleMusicStyle = true,
                                                     )
                                                 }
                                             }
