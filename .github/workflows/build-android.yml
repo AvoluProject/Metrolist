@@ -1,6 +1,8 @@
 name: Build Android
 
 on:
+  push:
+    branches: [musik-apel/ios18-rebuild]
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
@@ -24,12 +26,12 @@ jobs:
     permissions:
       contents: read
     with:
-      run-verification: ${{ github.event_name == 'workflow_dispatch' }}
-      variant: ${{ github.event_name == 'pull_request' && 'debug' || inputs.variant || 'debug' }}
+      run-verification: true
+      variant: ${{ github.event_name == 'pull_request' && 'debug' || inputs.variant || 'release' }}
       assemble: true
       upload-artifact: true
-      artifact-name: musik-apel-${{ github.event_name == 'pull_request' && 'debug' || inputs.variant || 'debug' }}
-      require-signing: ${{ github.event_name == 'workflow_dispatch' && inputs.variant == 'release' }}
+      artifact-name: musik-apel-${{ github.event_name == 'pull_request' && 'debug' || inputs.variant || 'release' }}
+      require-signing: ${{ github.event_name != 'pull_request' && (inputs.variant == 'release' || github.event_name == 'push') }}
       cache-read-only: ${{ github.event_name == 'pull_request' }}
     secrets:
       KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
