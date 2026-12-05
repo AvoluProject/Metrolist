@@ -2629,6 +2629,7 @@ fun PlayerScreen(
                                                     hapticManager.perform(HapticEvent.PRESS)
                                                     copyDisplayedSongLink(onCopied)
                                                 },
+                                                 appleMusicStyle = playerType == PlayerType.MODERN,
                                             )
                                         }
                                     }
