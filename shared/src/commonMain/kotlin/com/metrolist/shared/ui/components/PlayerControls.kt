@@ -381,7 +381,7 @@ fun PlayerPrimaryControls(
             }
         }
 
-        Spacer(Modifier.width(if (isCompact) 6.dp else 8.dp))
+        Spacer(Modifier.width(if (appleMusicStyle) 18.dp else if (isCompact) 6.dp else 8.dp))
 
         FilledTonalButton(
             onClick = { onSkipNext?.invoke() },
@@ -390,15 +390,20 @@ fun PlayerPrimaryControls(
             interactionSource = nextInteractionSource,
             colors =
                 ButtonDefaults.filledTonalButtonColors(
-                    containerColor = sideButtonContainerColor.copy(alpha = 0.85f),
+                    containerColor = sideButtonContainerColor.copy(alpha = if (appleMusicStyle) 0.12f else 0.85f),
                     contentColor = sideButtonContentColor,
                 ),
             contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
             modifier =
                 Modifier
-                    .height(effectiveSideButtonHeight)
+                    .then(
+                        if (appleMusicStyle) {
+                            Modifier.size(effectiveSideButtonHeight)
+                        } else {
+                            Modifier.height(effectiveSideButtonHeight).weight(nextButtonWeight)
+                        },
+                    )
                     .pointerHoverIcon(PointerIcon.Hand)
-                    .weight(nextButtonWeight)
                     .tvFocusHighlight(sideShape, scale = 1f)
                     .playerControlBlend(),
         ) {
