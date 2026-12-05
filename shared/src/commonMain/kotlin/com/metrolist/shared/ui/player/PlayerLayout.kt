@@ -732,14 +732,14 @@ private fun LandscapePlayerModeSwitcher(
 
     Row(
         modifier = modifier.height(buttonHeight),
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+        horizontalArrangement = if (appleMusicStyle) Arrangement.spacedBy(10.dp) else Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
         val songSelected = !isVideoActive
         ToggleButton(
             checked = songSelected,
             enabled = !isResolving,
             onCheckedChange = { onSongClick() },
-            shapes = staticConnectedLeadingButtonShapes(),
+            shapes = if (appleMusicStyle) ToggleButtonDefaults.shapesFor(40.dp) else staticConnectedLeadingButtonShapes(),
             contentPadding = PaddingValues(0.dp),
             colors = colors,
             modifier =
@@ -765,7 +765,7 @@ private fun LandscapePlayerModeSwitcher(
             checked = isVideoActive,
             enabled = !isResolving,
             onCheckedChange = { onVideoClick() },
-            shapes = staticConnectedTrailingButtonShapes(),
+            shapes = if (appleMusicStyle) ToggleButtonDefaults.shapesFor(40.dp) else staticConnectedTrailingButtonShapes(),
             contentPadding = PaddingValues(0.dp),
             colors = colors,
             modifier =
@@ -1748,11 +1748,19 @@ internal fun PlayerActionRow(
     onShareClick: () -> Unit,
     modifier: Modifier = Modifier,
     onAltShareClick: ((onCopied: () -> Unit) -> Unit)? = null,
+    appleMusicStyle: Boolean = false,
 ) {
     if (isLyricsVisible) {
         val colors =
             if (LocalIsTv.current) {
                 FilledTonalToggleButtonDefaults.colors()
+            } else if (appleMusicStyle) {
+                FilledTonalToggleButtonDefaults.colors(
+                    containerColor = Color.Transparent,
+                    checkedContainerColor = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    checkedContentColor = MaterialTheme.colorScheme.primary,
+                )
             } else {
                 // Match the share button these replace while lyrics are visible.
                 FilledTonalToggleButtonDefaults.colors(
@@ -1861,6 +1869,7 @@ internal fun PlayerActionRow(
             buttonWidth = 48.dp,
             iconSize = 20.dp,
             modifier = modifier,
+            appleMusicStyle = appleMusicStyle,
         )
     }
 }
