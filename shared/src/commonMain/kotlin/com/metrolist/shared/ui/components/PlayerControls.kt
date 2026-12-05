@@ -424,6 +424,7 @@ fun PlayerLikeShareButtons(
     onMoreClick: (() -> Unit)? = null,
     isMoreActive: Boolean = false,
     onAltShareClick: ((onCopied: () -> Unit) -> Unit)? = null,
+    appleMusicStyle: Boolean = false,
 ) {
     val isTv = LocalIsTv.current
     val darkTheme = Settings.shared.getCurrentThemeIsDark()
@@ -478,18 +479,19 @@ fun PlayerLikeShareButtons(
 
     val buttonColors =
         ToggleButtonDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (darkTheme) 0.5f else 1f),
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-            checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            containerColor = if (appleMusicStyle) Color.Transparent else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (darkTheme) 0.5f else 1f),
+            contentColor = if (appleMusicStyle) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSecondaryContainer,
+            checkedContainerColor = if (appleMusicStyle) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else MaterialTheme.colorScheme.secondaryContainer,
+            checkedContentColor = if (appleMusicStyle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSecondaryContainer,
         )
     val likeButtonColors =
         ToggleButtonDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            containerColor = if (appleMusicStyle) Color.Transparent else MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = if (appleMusicStyle) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSecondaryContainer,
             checkedContainerColor = MaterialTheme.colorScheme.primary,
             checkedContentColor = MaterialTheme.colorScheme.onPrimary,
         )
+    val actionButtonWidth = if (appleMusicStyle) groupHeight else buttonWidth
 
     Row(
         modifier = modifier.height(groupHeight),
@@ -498,7 +500,7 @@ fun PlayerLikeShareButtons(
         ButtonGroup(
             overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
             expandedRatio = 1f,
-            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            horizontalArrangement = if (appleMusicStyle) Arrangement.spacedBy(10.dp) else Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
             verticalAlignment = Alignment.CenterVertically,
             modifier =
                 Modifier
@@ -508,11 +510,11 @@ fun PlayerLikeShareButtons(
             if (!isTv) {
                 customItem(
                     buttonGroupContent = {
-                        val shareShape = ButtonGroupDefaults.connectedLeadingButtonShape
+                        val shareShape = if (appleMusicStyle) CircleShape else ButtonGroupDefaults.connectedLeadingButtonShape
                         Surface(
                             shape = shareShape,
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            color = if (appleMusicStyle) Color.Transparent else MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = if (appleMusicStyle) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier =
                                 Modifier
                                     .size(width = buttonWidth, height = groupHeight)
@@ -582,7 +584,7 @@ fun PlayerLikeShareButtons(
                         checked = isLiked,
                         onCheckedChange = { onLikeClick() },
                         shapes =
-                            if (isTv) {
+                            if (isTv || appleMusicStyle) {
                                 ToggleButtonDefaults.shapesFor(groupHeight)
                             } else {
                                 ButtonGroupDefaults.connectedTrailingButtonShapes(
@@ -597,7 +599,7 @@ fun PlayerLikeShareButtons(
                                 .size(width = buttonWidth, height = groupHeight)
                                 .animateWidth(likeInteractionSource, 12.dp)
                                 .tvFocusHighlight(
-                                    if (isTv) RoundedCornerShape(50) else ButtonGroupDefaults.connectedTrailingButtonShape,
+                                    if (isTv || appleMusicStyle) CircleShape else ButtonGroupDefaults.connectedTrailingButtonShape,
                                     scale = 1f,
                                     color = if (isLiked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
                                 ).semantics { contentDescription = likeDesc },
