@@ -12,7 +12,7 @@ on:
         description: APK variant to build and upload as an artifact
         type: choice
         options: [release, debug]
-        default: release
+        default: debug
 
 concurrency:
   # Dispatched APK builds get their own group so pushes to main cannot cancel them.
@@ -27,11 +27,11 @@ jobs:
       contents: read
     with:
       run-verification: true
-      variant: ${{ github.event_name == 'pull_request' && 'debug' || inputs.variant || 'release' }}
+      variant: ${{ inputs.variant || 'debug' }}
       assemble: true
       upload-artifact: true
-      artifact-name: musik-apel-${{ github.event_name == 'pull_request' && 'debug' || inputs.variant || 'release' }}
-      require-signing: ${{ github.event_name != 'pull_request' && (inputs.variant == 'release' || github.event_name == 'push') }}
+      artifact-name: musik-apel-${{ inputs.variant || 'debug' }}
+      require-signing: ${{ github.event_name == 'workflow_dispatch' && inputs.variant == 'release' }}
       cache-read-only: ${{ github.event_name == 'pull_request' }}
     secrets:
       KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
